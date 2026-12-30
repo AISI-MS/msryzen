@@ -1,0 +1,36 @@
+appId: ai.msryzen.desktop
+productName: MSRyzen
+directories:
+  output: out
+# Keep asar disabled so MSRyzen.exe remains byte-identical to upstream signed electron.exe
+# and avoids Windows Smart App Control reputation blocks on unsigned rebuilt executables.
+asar: false
+files:
+  - package.json
+  - dist/src/main/**
+  - dist/src/preload/**
+  - dist/src/renderer/**
+  - build/icon.ico
+  - build/icon.png
+  - build/tray.ico
+  - build/tray.png
+  - LICENSE_NOTICE.md
+# Include staged payload/app and payload/runtime when present without failing un-staged builds.
+extraResources:
+  - from: .
+    to: .
+    filter:
+      - "payload/**"
+win:
+  executableName: MSRyzen
+  icon: build/icon.ico
+  # Embed MSRyzen's warm-white spectrum icon into MSRyzen.exe so Explorer & taskbar match the app brand.
+  signAndEditExecutable: true
+  target:
+    - target: zip
+      arch: [x64]
+  artifactName: MSRyzen-${version}-win-${arch}.${ext}
+# Retain only Simplified Chinese and US English Chromium locale packs to keep the bundle small.
+electronLanguages:
+  - zh-CN
+  - en-US

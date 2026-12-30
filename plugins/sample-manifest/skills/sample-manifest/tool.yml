@@ -1,0 +1,31 @@
+protocol: 1
+id: sample-manifest
+program: null
+category: analysis
+inputs:
+  - {name: spectra, types: [mzml, mzxml, raw, bruker_d, wiff, msalign, pbf], required: true, multiple: true, stage: as_is}
+params:
+  experiments:
+    type: str
+    default: exp1
+    description: "Comma-separated experiment names (one per spectrum, or one name applied to all)"
+  replicates:
+    type: str
+    description: "Optional comma-separated biological replicate labels (defaults to 1..N per experiment)"
+  data_type:
+    type: enum
+    values: [DDA, DIA, GPF-DIA, DIA-Quant, DIA-Lib]
+    default: DDA
+    description: "Acquisition mode recorded in the manifest"
+  output_format:
+    type: enum
+    values: [tsv, fp_manifest, both]
+    default: both
+    description: "Manifest file format(s) to generate inside run_dir"
+command:
+  script: scripts/build_cmd.py
+outputs:
+  - {pattern: "manifest.tsv", type: tsv}
+  - {pattern: "manifest.fp-manifest", type: fp_manifest}
+success: {exit_codes: [0]}
+resources: {timeout_s: 120}

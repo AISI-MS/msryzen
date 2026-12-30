@@ -1,0 +1,6 @@
+inputs:
+  spectra: [/data/s1_ms2.msalign, /data/s2_ms2.msalign]
+  proteoforms: [/data/s1_ms2_toppic_proteoform.xml, /data/s2_ms2_toppic_proteoform.xml]
+  features: [/data/s1_ms1.feature, /data/s2_ms1.feature]
+params: {error_tolerance: 1.2, tool_name: toppic, output_file: comparison.tsv}
+argv: [PROGRAM, -e, "1.2", -t, toppic, -o, comparison.tsv, s1_ms2.msalign, s2_ms2.msalign]

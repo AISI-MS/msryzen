@@ -1,0 +1,19 @@
+protocol: 1
+id: informed-proteomics
+version: "1.1.7867"
+license: {spdx: BSD-2-Clause, redistributable: false}
+platforms:
+  linux-64:
+    acquire:
+      source: manual
+      url: https://github.com/PNNL-Comp-Mass-Spec/Informed-Proteomics/releases/tag/v1.1.7867
+    bin_dir: "."
+    exe_suffix: ".exe"
+    via: wine
+    target: win-64
+  win-64:
+    acquire:
+      source: manual
+      url: https://github.com/PNNL-Comp-Mass-Spec/Informed-Proteomics/releases/tag/v1.1.7867
+    bin_dir: "."
+    exe_suffix: ".exe"

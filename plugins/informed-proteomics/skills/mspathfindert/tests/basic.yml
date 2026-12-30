@@ -1,0 +1,34 @@
+inputs:
+  spectra: /data/sample.pbf
+  database: /data/db.fasta
+  feature: /data/sample.ms1ft
+params: {ic_mode: SingleInternalCleavage, tda: 1, threads: 4}
+argv:
+  - PROGRAM
+  - -i=sample.pbf
+  - -d=db.fasta
+  - -o=.
+  - -FeatureFile=sample.ms1ft
+  - -tda
+  - "1"
+  - -PMTolerance
+  - "10.0"
+  - -FragTolerance
+  - "10.0"
+  - -MinLength
+  - "21"
+  - -MaxLength
+  - "500"
+  - -MinMass
+  - "3000.0"
+  - -MaxMass
+  - "50000.0"
+  - -MinCharge
+  - "2"
+  - -MaxCharge
+  - "50"
+  - -ic
+  - SingleInternalCleavage
+  - -ThreadCount
+  - "4"
+  - -overwrite:true

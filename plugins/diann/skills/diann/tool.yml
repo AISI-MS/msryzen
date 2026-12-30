@@ -1,0 +1,54 @@
+protocol: 1
+id: diann
+program: DiaNN
+category: quant
+inputs:
+  - {name: spectra, types: [mzml, mzxml, raw, bruker_d], required: true, multiple: true, stage: link}
+  - {name: fasta, types: [fasta], required: false, stage: link}
+  - {name: library, types: [speclib, tsv], required: false, stage: link}
+params:
+  threads: {type: int, min: 1, resource: threads, description: "Worker threads (--threads)"}
+  qvalue: {type: float, default: 0.01, min: 0.0, max: 1.0, description: "Precursor q-value cutoff (--qvalue)"}
+  matrix_qvalue: {type: float, min: 0.0, max: 1.0, description: "Protein group q-value cutoff (--matrix-qvalue)"}
+  fasta_search: {type: bool, default: false, description: "Library-free mode: digest FASTA in silico (--fasta-search)"}
+  predictor: {type: bool, default: false, description: "Deep-learning spectrum/RT/IM prediction (--predictor)"}
+  gen_spec_lib: {type: bool, default: false, description: "Generate a spectral library from this run (--gen-spec-lib)"}
+  reanalyse: {type: bool, default: false, description: "Match-between-runs / two-pass re-analysis (--reanalyse)"}
+  matrices: {type: bool, default: true, description: "Emit precursor and protein-group abundance matrices (--matrices)"}
+  smart_profiling: {type: bool, default: false, description: "Adaptive library profiling (--smart-profiling)"}
+  met_excision: {type: bool, default: false, description: "N-terminal methionine excision (--met-excision)"}
+  unimod4: {type: bool, default: false, description: "Fixed Cys carbamidomethylation (--unimod4)"}
+  unimod35: {type: bool, default: false, description: "Variable Met oxidation (--unimod35)"}
+  var_mods: {type: int, min: 0, description: "Maximum variable modifications per peptide (--var-mods)"}
+  mod:
+    type: str
+    multiple: true
+    description: "Variable modification specs passed to --var-mod (e.g. ['UniMod:35,15.994915,M'])"
+  fixed_mod:
+    type: str
+    multiple: true
+    description: "Fixed modification specs passed to --fixed-mod (e.g. ['UniMod:4,57.021464,C'])"
+  cut: {type: str, description: "In-silico digest specificity (--cut, e.g. 'K*,R*' for trypsin)"}
+  missed_cleavages: {type: int, min: 0, description: "Maximum missed cleavages (--missed-cleavages)"}
+  min_pep_len: {type: int, min: 1, description: "Minimum peptide length (--min-pep-len)"}
+  max_pep_len: {type: int, min: 1, description: "Maximum peptide length (--max-pep-len)"}
+  min_fr_mz: {type: float, min: 0, description: "Minimum fragment m/z (--min-fr-mz)"}
+  max_fr_mz: {type: float, min: 0, description: "Maximum fragment m/z (--max-fr-mz)"}
+  min_pr_mz: {type: float, min: 0, description: "Minimum precursor m/z (--min-pr-mz)"}
+  max_pr_mz: {type: float, min: 0, description: "Maximum precursor m/z (--max-pr-mz)"}
+  min_pr_charge: {type: int, min: 1, description: "Minimum precursor charge (--min-pr-charge)"}
+  max_pr_charge: {type: int, min: 1, description: "Maximum precursor charge (--max-pr-charge)"}
+  mass_acc: {type: float, min: 0, description: "MS2 mass accuracy in ppm (--mass-acc; 0 = auto)"}
+  mass_acc_ms1: {type: float, min: 0, description: "MS1 mass accuracy in ppm (--mass-acc-ms1; 0 = auto)"}
+  out_name: {type: str, default: report.tsv, filename_only: true, description: "Main report filename inside run_dir (--out)"}
+  out_lib: {type: str, filename_only: true, description: "Output spectral library filename inside run_dir (--out-lib)"}
+command:
+  script: scripts/build_cmd.py
+outputs:
+  - {pattern: "out/*.tsv", type: tsv}
+  - {pattern: "out/*.parquet", type: speclib}
+  - {pattern: "out/*.speclib", type: speclib}
+  - {pattern: "out/*.txt", type: text}
+  - {pattern: "out/*.pdf", type: image}
+success: {exit_codes: [0]}
+resources: {timeout_s: 3600, memory_gb: 8}

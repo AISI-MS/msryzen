@@ -1,0 +1,143 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 650" width="1120" height="650" role="img" aria-label="MSRyzen 1.0.0 System Architecture">
+  <defs>
+    <style>
+      .bg { fill: #f8fafc; stroke: #e2e8f0; stroke-width: 1.5; }
+      .layer-ui { fill: #eff6ff; stroke: #93c5fd; stroke-width: 1.5; }
+      .layer-agent { fill: #f0fdfa; stroke: #5eead4; stroke-width: 1.5; }
+      .layer-runtime { fill: #fffbeb; stroke: #fcd34d; stroke-width: 1.5; }
+      .layer-tools { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; }
+      .card { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.2; }
+      .card-accent { fill: #ffffff; stroke: #14b8a6; stroke-width: 1.5; }
+      .card-blue { fill: #ffffff; stroke: #60a5fa; stroke-width: 1.3; }
+      .card-amber { fill: #ffffff; stroke: #f59e0b; stroke-width: 1.3; }
+      .pill { fill: #f1f5f9; stroke: #cbd5e1; stroke-width: 1; }
+      .pill-teal { fill: #ccfbf1; stroke: #5eead4; stroke-width: 1; }
+      .title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 20px; font-weight: 700; fill: #0f172a; }
+      .subtitle { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 12.5px; font-weight: 500; fill: #475569; }
+      .layer-label { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 12px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; fill: #334155; }
+      .card-title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 13.5px; font-weight: 700; fill: #0f172a; }
+      .card-desc { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 11.5px; fill: #475569; }
+      .pill-text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 11px; font-weight: 600; fill: #1e293b; }
+      .arrow-label { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 11px; font-weight: 600; fill: #0f766e; }
+      .edge { stroke: #64748b; stroke-width: 1.8; fill: none; }
+      .edge-teal { stroke: #0d9488; stroke-width: 2; fill: none; }
+      .edge-dashed { stroke: #0d9488; stroke-width: 1.8; stroke-dasharray: 5 4; fill: none; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#64748b"/>
+    </marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0d9488"/>
+    </marker>
+  </defs>
+
+  <!-- Outer Canvas -->
+  <rect x="8" y="8" width="1104" height="634" rx="16" class="bg"/>
+
+  <!-- Header -->
+  <text x="36" y="42" class="title">MSRyzen Architecture</text>
+  <text x="36" y="62" class="subtitle">Local-First Agentic Workbench for Unified Bottom-Up &amp; Top-Down Proteomics (Windows 11 Desktop &amp; Linux Server)</text>
+  <rect x="892" y="25" width="192" height="28" rx="14" class="pill-teal"/>
+  <text x="988" y="43" text-anchor="middle" class="pill-text">Local-Only · Zero Cloud Lock-in</text>
+
+  <!-- LAYER 1: USER WORKBENCH -->
+  <rect x="28" y="82" width="1064" height="106" rx="12" class="layer-ui"/>
+  <text x="44" y="104" class="layer-label">1. User Workbench  (Electron Desktop · Static Web UI)</text>
+
+  <rect x="44" y="116" width="242" height="58" rx="8" class="card-blue"/>
+  <text x="58" y="138" class="card-title">Conversational Workspace</text>
+  <text x="58" y="156" class="card-desc">Natural-language goals · Streaming trace</text>
+
+  <rect x="302" y="116" width="242" height="58" rx="8" class="card-blue"/>
+  <text x="316" y="138" class="card-title">Interactive Lineage DAG</text>
+  <text x="316" y="156" class="card-desc">Run provenance · Search round grouping</text>
+
+  <rect x="560" y="116" width="242" height="58" rx="8" class="card-blue"/>
+  <text x="574" y="138" class="card-title">Evidence &amp; MCP Preview</text>
+  <text x="574" y="156" class="card-desc">Tables · HTML reports · Spectral views</text>
+
+  <rect x="818" y="116" width="258" height="58" rx="8" class="card-blue"/>
+  <text x="832" y="138" class="card-title">Onboarding &amp; Tool Manager</text>
+  <text x="832" y="156" class="card-desc">1-click SHA-256 install · Local folder register</text>
+
+  <!-- Connector 1 -> 2 -->
+  <line x1="560" y1="188" x2="560" y2="218" class="edge" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+  <text x="572" y="207" class="card-desc">HTTP / SSE (127.0.0.1 loopback)</text>
+
+  <!-- LAYER 2: DEEP AGENTS & LANGGRAPH CORE -->
+  <rect x="28" y="220" width="1064" height="162" rx="12" class="layer-agent"/>
+  <text x="44" y="242" class="layer-label">2. Agentic Reasoning &amp; Optimization Core  (Deep Agents + LangGraph Server)</text>
+
+  <!-- Left: Main Agent Loop -->
+  <rect x="44" y="256" width="330" height="110" rx="9" class="card-accent"/>
+  <text x="60" y="279" class="card-title">Deep Agent Orchestrator</text>
+  <text x="60" y="298" class="card-desc">• Translates prompts into reproducible multi-tool runs</text>
+  <text x="60" y="316" class="card-desc">• Progressive skill loading (/skills, /plugins)</text>
+  <text x="60" y="334" class="card-desc">• Persistent user preferences (/memories/AGENTS.md)</text>
+  <text x="60" y="352" class="card-desc">• OpenAI / Anthropic / Gemini-compatible LLM gateway</text>
+
+  <!-- Center: Closed-Loop Parameter Optimization -->
+  <rect x="394" y="256" width="372" height="110" rx="9" class="card-accent"/>
+  <text x="410" y="279" class="card-title">Closed-Loop Parameter Optimization</text>
+  <text x="410" y="298" class="card-desc">• Iterative trial planning with strict FDR &amp; holdout checks</text>
+  <text x="410" y="316" class="card-desc">• Isotope-zone physics guard &amp; zero-hit PTM pruning</text>
+  <text x="410" y="334" class="card-desc">• Symmetric Occam refinement &amp; paired statistical tests</text>
+  <text x="410" y="352" class="card-desc">• Offline Unimod PTM dictionary &amp; causal study memory</text>
+
+  <!-- Right: Safety & Extensibility -->
+  <rect x="786" y="256" width="290" height="110" rx="9" class="card-accent"/>
+  <text x="802" y="279" class="card-title">Human-in-the-Loop &amp; Subagents</text>
+  <text x="802" y="298" class="card-desc">• 3 approval modes: Ask · Auto · Full Auto</text>
+  <text x="802" y="316" class="card-desc">• Path-confined workspace &amp; read-only mounts</text>
+  <text x="802" y="334" class="card-desc">• plugin-integrator subagent for new CLI tools</text>
+  <text x="802" y="352" class="card-desc">• Dynamic MCP server client (mcp_servers.json)</text>
+
+  <!-- Internal flow arrows inside Layer 2 -->
+  <line x1="374" y1="311" x2="392" y2="311" class="edge-teal" marker-end="url(#arrow-teal)" marker-start="url(#arrow-teal)"/>
+  <line x1="766" y1="311" x2="784" y2="311" class="edge-teal" marker-end="url(#arrow-teal)" marker-start="url(#arrow-teal)"/>
+
+  <!-- Connector 2 -> 3 & 4 -->
+  <line x1="310" y1="382" x2="310" y2="418" class="edge" marker-end="url(#arrow)"/>
+  <text x="322" y="404" class="card-desc">Compiled CLI jobs &amp; tool calls</text>
+
+  <path d="M 555 420 L 555 384" class="edge-dashed" marker-end="url(#arrow-teal)"/>
+  <text x="566" y="404" class="arrow-label">QC metrics, logs &amp; auto-wake</text>
+
+  <!-- LAYER 3 (BOTTOM-LEFT): LOCAL EXECUTION RUNTIME -->
+  <rect x="28" y="420" width="538" height="202" rx="12" class="layer-runtime"/>
+  <text x="44" y="442" class="layer-label">3. Local Execution Runtime &amp; Storage</text>
+
+  <rect x="44" y="456" width="248" height="68" rx="8" class="card-amber"/>
+  <text x="58" y="478" class="card-title">Protocol v1 Plugin Compiler</text>
+  <text x="58" y="496" class="card-desc">Declarative plugins/*/plugin.yml</text>
+  <text x="58" y="512" class="card-desc">Zero tool hardcoding · Version probe</text>
+
+  <rect x="304" y="456" width="246" height="68" rx="8" class="card-amber"/>
+  <text x="318" y="478" class="card-title">Detached Worker Runner</text>
+  <text x="318" y="496" class="card-desc">Long-running background execution</text>
+  <text x="318" y="512" class="card-desc">Survives UI reload · Auto-reconcile</text>
+
+  <rect x="44" y="538" width="506" height="68" rx="8" class="card-amber"/>
+  <text x="58" y="560" class="card-title">Reproducible Local Workspace &amp; Checkpoints</text>
+  <text x="58" y="578" class="card-desc">Workspace: data/ · runs/&lt;run_id&gt;/run.json (full provenance) · studies/&lt;study_id&gt;/</text>
+  <text x="58" y="594" class="card-desc">User Data: SQLite checkpoints · Managed tools · Custom plugins &amp; skills</text>
+
+  <!-- Connector 3 <-> 4 -->
+  <line x1="566" y1="520" x2="594" y2="520" class="edge" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+
+  <!-- LAYER 4 (BOTTOM-RIGHT): PROTEOMICS ECOSYSTEM -->
+  <rect x="596" y="420" width="496" height="202" rx="12" class="layer-tools"/>
+  <text x="612" y="442" class="layer-label">4. Proteomics Software &amp; Visualization Ecosystem</text>
+
+  <rect x="612" y="456" width="464" height="46" rx="8" class="card"/>
+  <text x="626" y="476" class="card-title">Bottom-Up DDA &amp; DIA</text>
+  <text x="626" y="493" class="card-desc">Sage (1-click install)  ·  FragPipe / MSFragger  ·  DIA-NN</text>
+
+  <rect x="612" y="510" width="464" height="46" rx="8" class="card"/>
+  <text x="626" y="530" class="card-title">Top-Down &amp; Spectral Deconvolution</text>
+  <text x="626" y="547" class="card-desc">TopFD / TopPIC Suite  ·  Informed-Proteomics  ·  OpenMS FLASHDeconv</text>
+
+  <rect x="612" y="564" width="464" height="46" rx="8" class="card"/>
+  <text x="626" y="584" class="card-title">Conversion, PTM Knowledge &amp; Visualization</text>
+  <text x="626" y="601" class="card-desc">ProteoWizard msconvert  ·  Unimod PTM Skills  ·  MCP Viewers (e.g. Proteo-Viewer)</text>
+</svg>

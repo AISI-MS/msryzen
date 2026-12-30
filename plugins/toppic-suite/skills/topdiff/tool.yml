@@ -1,0 +1,35 @@
+protocol: 1
+id: topdiff
+program: topdiff
+category: quant
+inputs:
+  # TopDiff takes *_ms2.msalign positional args and reads sibling *_ms2_toppic_proteoform.xml and *_ms1.feature from run_dir.
+  - {name: spectra, types: [msalign], required: true, multiple: true, stage: link}
+  - {name: proteoforms, types: [proteoform_xml, xml], required: true, multiple: true, stage: link}
+  - {name: features, types: [feature], required: false, multiple: true, stage: link}
+params:
+  error_tolerance:
+    type: float
+    default: 1.2
+    exclusive_min: true
+    min: 0
+    cli: {flag: -e}
+    description: Precursor mass error tolerance in Daltons
+  tool_name:
+    type: enum
+    values: [toppic, topmg]
+    default: toppic
+    cli: {flag: -t}
+    description: Search tool that generated the proteoform XML files
+  output_file:
+    type: str
+    default: sample_diff.tsv
+    filename_only: true
+    cli: {flag: -o}
+    description: Output comparison TSV filename
+command:
+  args: ["{params}", "{input:spectra}"]
+outputs:
+  - {pattern: "*.tsv", type: tsv, required: true}
+success: {exit_codes: [0]}
+resources: {timeout_s: 1800, memory_gb: 2}

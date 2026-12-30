@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+<!-- MSRyzen tray: notification-area glyph for 16-48 px, drawn on a 16-unit pixel grid so 16/32/48 px render crisp -->
+<!-- Rules: dark graphite tile so it holds on light and dark taskbars; bold white peaks + ONE lighter olive base peak (same hue as icon.svg's #5d6b34); no blue/cyan/indigo/purple, no gradient, no glow, no shadow. -->
+<rect width="256" height="256" rx="56" fill="#25282c"/>
+<g fill="#ffffff"><rect x="32" y="128" width="32" height="80" rx="4"/><rect x="80" y="80" width="32" height="128" rx="4"/><rect x="192" y="112" width="32" height="96" rx="4"/></g>
+<rect x="128" y="48" width="48" height="160" rx="4" fill="#b3c26a"/>
+</svg>

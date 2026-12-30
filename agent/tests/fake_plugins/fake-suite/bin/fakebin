@@ -1,0 +1,17 @@
+#!/usr/bin/env python3
+"""Fake tool: records argv/env, sleeps or fails on request, writes <stem>_out.dat beside the first .txt arg."""
+import json, os, sys, time
+from pathlib import Path
+args = sys.argv[1:]
+Path("argv.json").write_text(
+    json.dumps({"argv": args, "FAKE_HOME": os.environ.get("FAKE_HOME"), "LD": os.environ.get("LD_LIBRARY_PATH") or os.environ.get("PATH")}),
+    encoding="utf-8",
+)
+if "--sleep" in args:
+    time.sleep(float(args[args.index("--sleep") + 1]))
+if "--fail" in args:
+    print("boom", file=sys.stderr); sys.exit(3)
+print("stdout line")
+txt = [a for a in args if a.endswith(".txt")]
+if txt and "--no-output" not in args:
+    Path(Path(txt[0]).stem + "_out.dat").write_text("ok", encoding="utf-8")

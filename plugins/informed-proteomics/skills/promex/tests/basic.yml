@@ -1,0 +1,14 @@
+inputs: {spectra: /data/sample.pbf}
+params: {min_charge: 2, max_charge: 30, threads: 4, feature_map: false}
+argv:
+  - PROGRAM
+  - -i=sample.pbf
+  - -o=.
+  - -MinCharge
+  - "2"
+  - -MaxCharge
+  - "30"
+  - -MaxThreads
+  - "4"
+  - -FeatureMap:false
+  - -csv:false

@@ -1,0 +1,47 @@
+protocol: 1
+id: toppic
+program: toppic
+category: search
+inputs:
+  # TopPIC writes sidecar <database>_idx/ beside the FASTA and outputs beside spectra; stage both into run_dir so concurrent runs never race or mutate /data/.
+  - {name: database, types: [fasta], required: true, stage: link}
+  - {name: spectra, types: [msalign], required: true, stage: link}
+  - {name: feature, types: [feature], required: false, stage: link, rename: "{input.spectra.stem}.feature"}
+params:
+  activation: {type: enum, values: [FILE, CID, ETD, HCD, UVPD], default: FILE, cli: {flag: -a}, description: MS/MS activation method}
+  fixed_mod: {type: str, cli: {flag: -f}, description: "C57, C58, or a fixed modification file"}
+  n_terminal_form: {type: str, default: "NONE,NME,NME_ACETYLATION,M_ACETYLATION", cli: {flag: -n}, description: "Allowed N-terminal forms, comma separated"}
+  proteoform_type: {type: str, default: "COMPLETE,PREFIX,SUFFIX,INTERNAL", cli: {flag: -R}, description: "Allowed proteoform types, comma separated"}
+  num_shift: {type: enum, values: [0, 1, 2], default: 1, cli: {flag: -s}, description: Maximum number of unexpected mass shifts}
+  min_shift: {type: float, default: -500, cli: {flag: -m}, description: Minimum unexpected mass shift (Da)}
+  max_shift: {type: float, default: 500, cli: {flag: -M}, description: Maximum unexpected mass shift (Da)}
+  variable_ptm_num: {type: int, min: 0, default: 3, cli: {flag: -S}, description: Maximum number of variable modifications}
+  variable_ptm_file_name: {type: path, cli: {flag: -b}, description: Variable modification file}
+  decoy: {type: bool, default: false, cli: {flag: -d, style: switch}, description: Search a shuffled decoy database for FDR}
+  mass_error_tolerance: {type: int, min: 1, default: 10, cli: {flag: -e}, description: Precursor and fragment error tolerance (ppm)}
+  proteoform_error_tolerance: {type: float, min: 0, exclusive_min: true, default: 1.2, cli: {flag: -p}, description: Error tolerance for grouping PrSMs into proteoforms (Da)}
+  spectrum_cutoff_type: {type: enum, values: [EVALUE, FDR], default: EVALUE, cli: {flag: -t}, description: Spectrum-level cutoff type}
+  spectrum_cutoff_value: {type: float, min: 0, exclusive_min: true, default: 0.01, cli: {flag: -v}, description: Spectrum-level cutoff value}
+  proteoform_cutoff_type: {type: enum, values: [EVALUE, FDR], default: EVALUE, cli: {flag: -T}, description: Proteoform-level cutoff type}
+  proteoform_cutoff_value: {type: float, min: 0, exclusive_min: true, default: 0.01, cli: {flag: -V}, description: Proteoform-level cutoff value}
+  approximate_spectra: {type: bool, default: false, cli: {flag: -A, style: switch}, description: Use approximate spectra}
+  lookup_table: {type: bool, default: false, cli: {flag: -l, style: switch}, description: Use a lookup table for E-values}
+  local_ptm_file_name: {type: path, cli: {flag: -B}, description: Common modification file for MIScore localization}
+  miscore_threshold: {type: float, min: 0, max: 1, default: 0.15, cli: {flag: -H}, description: MIScore threshold}
+  thread_number: {type: int, min: 1, cli: {flag: -u}, resource: threads, description: Number of threads}
+  num_combined_spectra: {type: int, min: 1, default: 1, cli: {flag: -r}, description: Number of combined spectra}
+  no_topfd_feature: {type: bool, default: false, cli: {flag: -x, style: switch}, description: Run without a TopFD feature file}
+  keep_temp_files: {type: bool, default: false, cli: {flag: -k, style: switch}, description: Keep intermediate files}
+  keep_decoy_ids: {type: bool, default: false, cli: {flag: -K, style: switch}, description: Keep decoy identifications}
+  skip_html_folder: {type: bool, default: false, cli: {flag: -g, style: switch}, description: Skip HTML report generation}
+command:
+  args: ["{params}", "{input:database}", "{input:spectra}"]
+outputs:
+  - {pattern: "{input.spectra.stem}_toppic_prsm.tsv", type: prsm_tsv, required: true}
+  - {pattern: "{input.spectra.stem}_toppic_proteoform.tsv", type: proteoform_tsv, required: true}
+  - {pattern: "{input.spectra.stem}_toppic_prsm_single.tsv", type: prsm_tsv}
+  - {pattern: "{input.spectra.stem}_toppic_proteoform_single.tsv", type: proteoform_tsv}
+  - {pattern: "{input.spectra.stem}_toppic_proteoform.xml", type: proteoform_xml}
+  - {pattern: "{input.spectra.stem}_html", type: html_report}
+success: {exit_codes: [0]}
+resources: {timeout_s: 3600, memory_gb: 4}

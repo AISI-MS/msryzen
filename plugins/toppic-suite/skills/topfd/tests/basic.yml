@@ -1,0 +1,3 @@
+inputs: {spectra: /data/s.mzML}
+params: {activation: HCD, thread_number: 4, skip_html_folder: true}
+argv: [PROGRAM, -a, HCD, -u, "4", -g, s.mzML]

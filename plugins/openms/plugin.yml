@@ -1,0 +1,20 @@
+protocol: 1
+id: openms
+version: "3.5.0"
+license: {spdx: BSD-3-Clause, redistributable: true}
+version_probe:
+  args: ["--help"]
+  regex: 'Version:\s+(\d+\.\d+(?:\.\d+)?)'
+  tool_id: flashdeconv
+platforms:
+  linux-64:
+    acquire:
+      source: manual
+      url: https://github.com/OpenMS/OpenMS/releases/tag/release/3.5.0
+    bin_dir: bin
+  win-64:
+    acquire:
+      source: manual
+      url: https://github.com/OpenMS/OpenMS/releases/tag/release/3.5.0
+    bin_dir: bin
+    exe_suffix: .exe

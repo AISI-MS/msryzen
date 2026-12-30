@@ -1,0 +1,24 @@
+protocol: 1
+id: promex
+program: ProMex
+category: deconv
+inputs:
+  - {name: spectra, types: [pbf, mzml, raw], required: true, stage: link}
+params:
+  min_charge: {type: int, min: 1, max: 60, description: Minimum precursor charge}
+  max_charge: {type: int, min: 1, max: 60, description: Maximum precursor charge}
+  min_mass: {type: float, min: 600, max: 100000, description: Minimum mass (Da)}
+  max_mass: {type: float, min: 600, max: 100000, description: Maximum mass (Da)}
+  threads: {type: int, min: 1, resource: threads, description: Maximum number of threads}
+  bin_res_ppm: {type: enum, values: [1, 2, 4, 8, 16, 32, 64, 128], description: Binning resolution (ppm)}
+  score_threshold: {type: float, description: Likelihood score threshold (engine default -10)}
+  feature_map: {type: bool, default: false, description: Emit PNG feature heatmap (keep false under Wine/headless Linux)}
+  write_csv: {type: bool, default: false, description: Also write detected features to CSV}
+command:
+  script: scripts/build_cmd.py
+outputs:
+  - {pattern: "*.ms1ft", type: ms1ft, required: true}
+  - {pattern: "*.csv", type: csv}
+  - {pattern: "*_ms1ft.png", type: image}
+success: {exit_codes: [0]}
+resources: {timeout_s: 3600, memory_gb: 4}

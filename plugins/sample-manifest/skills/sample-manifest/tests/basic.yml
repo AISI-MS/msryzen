@@ -1,0 +1,12 @@
+inputs:
+  spectra:
+    - /data/ctrl_1.mzML
+    - /data/treat_1.mzML
+params:
+  experiments: "ctrl,treat"
+  data_type: DIA
+  output_format: both
+argv:
+  - PROGRAM
+  - -c
+  - "print('manifest generated')"

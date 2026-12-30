@@ -1,0 +1,3 @@
+inputs: {database: /data/db.fasta, spectra: /data/x_ms2.msalign, feature: /data/x_ms2.feature}
+params: {decoy: true, spectrum_cutoff_type: FDR, thread_number: 4}
+argv: [PROGRAM, -d, -t, FDR, -u, "4", db.fasta, x_ms2.msalign]

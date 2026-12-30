@@ -1,0 +1,33 @@
+protocol: 1
+id: msconvert
+program: msconvert
+category: convert
+inputs:
+  # Stage into run_dir so Wine stays within short relative paths inside cwd.
+  - {name: spectra, types: [raw, wiff, bruker_d, mzml, mzxml], required: true, multiple: true, stage: link}
+params:
+  output_format: {type: enum, values: [mzML, mzXML, mgf, ms1, ms2, text], default: mzML, description: Output file format}
+  precision: {type: enum, values: [32, 64], default: 64, description: Binary encoding precision in bits}
+  zlib: {type: bool, default: true, description: Enable zlib binary compression}
+  filters:
+    type: str
+    multiple: true
+    default: ["peakPicking true 1-"]
+    description: Spectrum list filters passed to --filter in order
+  outfile: {type: str, filename_only: true, description: Output filename override}
+  verbose: {type: bool, default: true, description: Verbose progress logging}
+  gzip: {type: bool, default: false, description: Compress output with gzip}
+  noindex: {type: bool, default: false, description: Omit spectrum/chromatogram index}
+  merge: {type: bool, default: false, description: Merge multiple input files into one output}
+  single_threaded: {type: bool, default: false, description: Run conversion single-threaded}
+command:
+  script: scripts/build_cmd.py
+outputs:
+  - {pattern: "out/*.mzML", type: mzml}
+  - {pattern: "out/*.mzXML", type: mzxml}
+  - {pattern: "out/*.mgf", type: mgf}
+  - {pattern: "out/*.ms1", type: text}
+  - {pattern: "out/*.ms2", type: text}
+  - {pattern: "out/*.txt", type: text}
+success: {exit_codes: [0]}
+resources: {timeout_s: 3600, memory_gb: 4}

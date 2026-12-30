@@ -1,0 +1,20 @@
+protocol: 1
+id: toppic-suite
+version: "1.8.1"
+license: {spdx: Apache-2.0, redistributable: true}
+platforms:
+  linux-64:
+    acquire:
+      source: build
+      url: https://github.com/toppic-suite/toppic-suite/archive/refs/tags/v1.8.1.tar.gz
+      sha256: c3e455dab6a25fe6a65a7a8cfa78a2cf432ced4077006d8a0d4003b2a9c96b0f
+    bin_dir: bin
+    lib_dir: lib/toppic
+  win-64:
+    acquire:
+      source: manual
+      url: https://www.toppic.org/software/toppic/register.html
+      file: toppic-windows-1.8.1.zip
+      sha256: 5a18beed4768491c8719f0ea98778b991880c5124639ca69335bee1cd1429b3e
+    bin_dir: toppic-windows-1.8.1
+    exe_suffix: .exe

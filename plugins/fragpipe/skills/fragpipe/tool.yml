@@ -1,0 +1,74 @@
+protocol: 1
+id: fragpipe
+program: fragpipe
+category: search
+inputs:
+  # Stage spectra via link into run_dir so concurrent MSFragger jobs never overwrite shared .mzBIN/.pepXML side files.
+  - {name: spectra, types: [mzml, mzxml, raw, bruker_d], required: true, multiple: true, stage: link}
+  - {name: database, types: [fasta], required: true, stage: link}
+  - {name: workflow_file, types: [workflow], required: false, stage: link}
+  - {name: manifest_file, types: [fp_manifest, tsv], required: false, stage: link}
+  - {name: annotation_file, types: [text, tsv], required: false, stage: link}
+params:
+  workflow_preset:
+    type: enum
+    values: [Default, LFQ-MBR, TMT10, TMT16, DIA_SpecLib_Quant, Open]
+    default: Default
+    description: Bundled official FragPipe workflow preset used when workflow_file is omitted
+  workflow_name:
+    type: str
+    filename_only: true
+    description: Optional bundled .workflow filename under /plugins/fragpipe/workflows/ (overrides workflow_preset)
+  experiment:
+    type: str
+    default: exp1
+    description: Default experiment name when manifest_file is not provided
+  data_type:
+    type: enum
+    values: [DDA, DIA, GPF-DIA, DIA-Quant, DIA-Lib]
+    default: DDA
+    description: Acquisition data type for generated fp-manifest
+  threads:
+    type: int
+    min: 1
+    resource: threads
+    description: Number of CPU threads
+  ram_gb:
+    type: int
+    min: 0
+    default: 0
+    description: Max RAM in GB passed to --ram (0 = auto)
+  tools_folder:
+    type: str
+    description: Optional path to FragPipe tools folder (--config-tools-folder)
+  diann_path:
+    type: str
+    description: Optional path to DIA-NN binary (--config-diann)
+  python_path:
+    type: str
+    description: Optional path to Python interpreter with easypqp for spectral library generation (--config-python)
+  overrides:
+    type: str
+    multiple: true
+    description: Key=value overrides applied to run.workflow
+  dry_run:
+    type: bool
+    default: false
+    description: Run FragPipe --dry-run preflight without executing search
+command:
+  script: scripts/build_cmd.py
+outputs:
+  - {pattern: "combined_protein.tsv", type: tsv}
+  - {pattern: "combined_peptide.tsv", type: tsv}
+  - {pattern: "psm.tsv", type: tsv}
+  - {pattern: "report.tsv", type: tsv}
+  - {pattern: "*/psm.tsv", type: tsv}
+  - {pattern: "*/peptide.tsv", type: tsv}
+  - {pattern: "*/protein.tsv", type: tsv}
+  - {pattern: "dia-quant-output/*.tsv", type: tsv}
+  - {pattern: "tmt-report/*.tsv", type: tsv}
+  - {pattern: "*.tsv", type: tsv}
+  - {pattern: "run.workflow", type: workflow}
+  - {pattern: "manifest.fp-manifest", type: fp_manifest}
+success: {exit_codes: [0]}
+resources: {timeout_s: 7200, memory_gb: 8}

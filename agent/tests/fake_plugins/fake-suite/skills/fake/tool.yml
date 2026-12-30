@@ -1,0 +1,23 @@
+protocol: 1
+id: fake
+program: fakebin
+inputs:
+  - {name: main, types: [txt], required: true, stage: link}
+  - {name: side, types: [dat], stage: link, rename: "{input.main.stem}.dat"}
+  - {name: many, types: [txt], multiple: true}
+params:
+  level: {type: int, min: 1, max: 5, cli: {flag: -l}}
+  ratio: {type: float, min: 0, exclusive_min: true, cli: {flag: --ratio, style: equals}}
+  verbose: {type: bool, cli: {flag: -v, style: switch}}
+  mode: {type: enum, values: [a, b], default: a, cli: {flag: -m}}
+  tags: {type: str, multiple: true, cli: {flag: --tag, style: repeat}}
+  sleep: {type: float, cli: {flag: --sleep}}
+  fail: {type: bool, cli: {flag: --fail, style: switch}}
+  no_output: {type: bool, cli: {flag: --no-output, style: switch}}
+  workers: {type: int, min: 1, cli: {flag: -t}, resource: threads}
+command:
+  args: ["{params}", "{input:main}", "{input:many}"]
+outputs:
+  - {pattern: "{input.main.stem}_out.dat", type: dat, required: true}
+resources: {timeout_s: 2}
+stdout: captured.txt

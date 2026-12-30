@@ -1,0 +1,38 @@
+protocol: 1
+id: mspathfindert
+program: MSPathFinderT
+category: search
+inputs:
+  # Stage all inputs into run_dir so concurrent runs never clash on FASTA .icdb/.icsidecar files and PRISM gets relative paths.
+  - {name: spectra, types: [pbf, mzml, raw], required: true, stage: link}
+  - {name: database, types: [fasta], required: true, stage: link}
+  - {name: feature, types: [ms1ft, csv, msalign], required: false, stage: link}
+params:
+  ic_mode:
+    type: enum
+    values: [NoInternalCleavage, SingleInternalCleavage, MultipleInternalCleavages]
+    description: Internal cleavage mode
+  tda: {type: int, min: -1, max: 1, default: 1, description: "Decoy mode (-1=internal decoy, 0=target only, 1=target+shuffled decoy)"}
+  pm_tolerance: {type: float, min: 0, exclusive_min: true, default: 10.0, description: Precursor mass tolerance (ppm)}
+  frag_tolerance: {type: float, min: 0, exclusive_min: true, default: 10.0, description: Fragment mass tolerance (ppm)}
+  min_length: {type: int, min: 1, default: 21, description: Minimum sequence length}
+  max_length: {type: int, min: 1, default: 500, description: Maximum sequence length}
+  min_mass: {type: float, min: 0, default: 3000.0, description: Minimum sequence mass (Da)}
+  max_mass: {type: float, min: 0, exclusive_min: true, default: 50000.0, description: Maximum sequence mass (Da)}
+  min_charge: {type: int, min: 1, default: 2, description: Minimum precursor charge}
+  max_charge: {type: int, min: 1, default: 50, description: Maximum precursor charge}
+  activation: {type: enum, values: [CID, ETD, HCD, ECD, PQD, UVPD, Unknown], description: MS/MS activation method}
+  tag_search: {type: bool, description: Enable tag-based search}
+  include_decoys: {type: bool, description: Include decoy rows in _IcTda.tsv}
+  overwrite: {type: bool, default: true, description: Overwrite existing output TSVs in run directory}
+  threads: {type: int, min: 1, resource: threads, description: Number of threads}
+  mod_file: {type: path, description: Path to PNNL modification definition file}
+command:
+  script: scripts/build_cmd.py
+outputs:
+  - {pattern: "*_IcTarget.tsv", type: ic_tsv, required: true}
+  - {pattern: "*_IcDecoy.tsv", type: ic_tsv}
+  - {pattern: "*_IcTda.tsv", type: ic_tsv}
+  - {pattern: "*.mzid", type: mzid}
+success: {exit_codes: [0]}
+resources: {timeout_s: 3600, memory_gb: 4}

@@ -1,0 +1,3 @@
+# Optional machine-specific tool install directories.
+# Prefer configuring tool paths in Settings -> Tools, which saves to your user data directory.
+{}

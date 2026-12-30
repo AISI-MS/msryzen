@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN" data-phase="starting">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MSRyzen</title>
+  <link rel="stylesheet" href="splash.css">
+</head>
+<body>
+  <main class="shell">
+    <section class="card">
+      <header class="brand">
+        <svg class="mark" viewBox="0 0 256 256" aria-hidden="true">
+          <rect width="256" height="256" rx="56" fill="#fbfbfa"/>
+          <rect x=".75" y=".75" width="254.5" height="254.5" rx="55.25" fill="none" stroke="#d6d8d6" stroke-width="1.5"/>
+          <g class="bars" fill="none" stroke-linecap="round" stroke="#25282c">
+            <path class="bar" d="M44 196V162" stroke-width="5.25"/>
+            <path class="bar" d="M58 196V144" stroke-width="4.5"/>
+            <path class="bar" d="M72 196V168" stroke-width="4.5"/>
+            <path class="bar" d="M88 196V120" stroke-width="6"/>
+            <path class="bar" d="M100 196V152" stroke-width="4.5"/>
+            <path class="bar" d="M114 196V100" stroke-width="6"/>
+            <path class="bar" d="M126 196V138" stroke-width="4.5"/>
+            <path class="peak" d="M140 196V46" stroke="#5d6b34" stroke-width="8.25"/>
+            <path class="bar" d="M154 196V126" stroke-width="5.25"/>
+            <path class="bar" d="M168 196V92" stroke-width="6"/>
+            <path class="bar" d="M180 196V156" stroke-width="4.5"/>
+            <path class="bar" d="M194 196V132" stroke-width="5.25"/>
+            <path class="bar" d="M208 196V166" stroke-width="4.5"/>
+            <path class="bar" d="M220 196V150" stroke-width="4.5"/>
+          </g>
+          <path d="M34 196H226" stroke="#25282c" stroke-width="1.5" stroke-linecap="round" stroke-opacity=".55"/>
+        </svg>
+        <h1>MSRyzen</h1>
+        <p class="subtitle">质谱分析工作台 · Mass Spectrometry Workbench</p>
+      </header>
+
+      <p id="status-message" class="status" role="status">正在启动… / Starting...</p>
+      <div id="activity-bar" class="activity" role="progressbar" aria-label="Startup progress"></div>
+
+      <section id="notices" class="notices" hidden></section>
+
+      <section id="error-panel" class="error-panel" hidden role="alert">
+        <h2>启动失败 · Startup Failed</h2>
+        <p id="error-text" class="error-text"></p>
+        <p class="meta">日志路径 / Log file: <code id="log-path"></code></p>
+        <div class="actions">
+          <button id="retry-btn" type="button" class="primary">重试 / Retry</button>
+          <button id="open-logs-btn" type="button">打开日志 / Open Logs</button>
+        </div>
+      </section>
+    </section>
+  </main>
+  <script src="splash.js"></script>
+</body>
+</html>

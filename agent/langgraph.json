@@ -1,0 +1,22 @@
+{
+  "dependencies": ["."],
+  "graphs": {"deepagent": "./agent.py:make_agent"},
+  "http": {
+    "app": "./webapp.py:app",
+    "cors": {
+      "allow_origins": ["http://127.0.0.1:18981", "http://localhost:18981"],
+      "allow_methods": ["*"],
+      "allow_headers": ["*"],
+      "allow_credentials": true,
+      "expose_headers": [
+        "x-pagination-total",
+        "x-pagination-next",
+        "content-location",
+        "location",
+        "deprecation",
+        "link"
+      ]
+    }
+  },
+  "python_version": "3.12"
+}

@@ -1,0 +1,21 @@
+protocol: 1
+id: diann
+version: "1.8.2"
+license: {spdx: Academic-NonCommercial, redistributable: false}
+version_probe:
+  args: ["--help"]
+  regex: 'DIA-NN\s+(\d+\.\d+(?:\.\d+)?)'
+platforms:
+  linux-64:
+    acquire:
+      source: manual
+      url: https://github.com/vdemichev/DiaNN/releases
+    bin_dir: "."
+    program_aliases: [diann-1.8.1.8, diann]
+  win-64:
+    acquire:
+      source: manual
+      url: https://github.com/vdemichev/DiaNN/releases
+    bin_dir: "."
+    exe_suffix: ".exe"
+    program_aliases: [diann, DIA-NN]

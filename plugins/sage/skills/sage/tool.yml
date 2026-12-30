@@ -1,0 +1,35 @@
+protocol: 1
+id: sage
+program: sage
+category: search
+inputs:
+  - {name: spectra, types: [mzml], required: true, multiple: true, stage: link}
+  - {name: database, types: [fasta], required: true, stage: link}
+params:
+  precursor_tol_lo: {type: float, default: -20.0, min: -10000, max: 10000, description: "Lower precursor mass tolerance (ppm)"}
+  precursor_tol_hi: {type: float, default: 20.0, min: -10000, max: 10000, description: "Upper precursor mass tolerance (ppm)"}
+  fragment_tol_lo: {type: float, default: -10.0, min: -10000, max: 10000, description: "Lower fragment mass tolerance (ppm)"}
+  fragment_tol_hi: {type: float, default: 10.0, min: -10000, max: 10000, description: "Upper fragment mass tolerance (ppm)"}
+  missed_cleavages: {type: int, default: 2, min: 0, description: "Allowed missed cleavages"}
+  min_len: {type: int, default: 6, min: 1, description: "Minimum peptide length"}
+  max_len: {type: int, default: 50, min: 1, description: "Maximum peptide length"}
+  enzyme_cleave_at: {type: str, default: KR, description: "Residues to cleave after (e.g. KR for trypsin)"}
+  enzyme_restrict: {type: str, default: P, description: "N-terminal restriction residue after cleavage (empty disables)"}
+  generate_decoys: {type: bool, default: true, description: "Generate reversed decoys automatically"}
+  decoy_tag: {type: str, default: rev_, description: "Decoy protein prefix tag"}
+  static_mod_C: {type: float, default: 57.02146, min: -500, max: 2000, description: "Cys static modification mass (Da; 0 disables)"}
+  static_mod_K: {type: float, default: 0.0, min: -500, max: 2000, description: "Lys static modification mass (Da; 0 disables)"}
+  static_mod_nterm: {type: float, default: 0.0, min: -500, max: 2000, description: "Peptide N-terminus static modification mass (Da; 0 disables)"}
+  variable_mod_M: {type: float, default: 0.0, min: -500, max: 2000, description: "Met variable modification mass (Da; e.g. 15.994915; 0 disables)"}
+  predict_rt: {type: bool, default: false, description: "Enable retention time prediction"}
+  write_pin: {type: bool, default: false, description: "Write Percolator-compatible .pin output"}
+  threads: {type: int, min: 1, resource: threads, description: "Worker threads (passed via RAYON_NUM_THREADS)"}
+command:
+  script: scripts/build_cmd.py
+outputs:
+  - {pattern: "results.sage.tsv", type: tsv, required: true}
+  - {pattern: "results.json", type: json}
+  - {pattern: "*.pin", type: pin}
+  - {pattern: "sage_config.json", type: json}
+success: {exit_codes: [0]}
+resources: {timeout_s: 3600, memory_gb: 8}

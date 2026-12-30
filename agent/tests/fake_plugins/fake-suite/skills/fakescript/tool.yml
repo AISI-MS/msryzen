@@ -1,0 +1,11 @@
+protocol: 1
+id: fakescript
+program: fakebin
+inputs:
+  - {name: main, types: [txt], required: true}
+params:
+  broken: {type: bool}
+command:
+  script: scripts/build.py
+outputs:
+  - {pattern: "config.txt", type: txt, required: true}

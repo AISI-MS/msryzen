@@ -1,0 +1,44 @@
+protocol: 1
+# File type vocabulary shared by all plugins. `preview` picks a generic frontend renderer.
+types:
+  # Spectra and vendor raw formats
+  mzml:            {extensions: [.mzml], label: mzML spectra, preview: none}
+  mzxml:           {extensions: [.mzxml], label: mzXML spectra, preview: none}
+  raw:             {extensions: [.raw], label: Thermo RAW spectra, preview: none}
+  bruker_d:        {extensions: [.d], label: Bruker .d spectra directory, preview: none}
+  wiff:            {extensions: [.wiff], label: SCIEX WIFF spectra, preview: none}
+  pbf:             {extensions: [.pbf], label: InformedProteomics PBF spectra, preview: none}
+  mgf:             {extensions: [.mgf], label: Mascot Generic Format spectra, preview: text}
+
+  # Sequence databases and modifications
+  fasta:           {extensions: [.fasta, .fa, .fas], label: Protein sequence database, preview: text}
+  modification:    {extensions: [.txt], label: Modification definition file, preview: text}
+
+  # Deconvolution and feature outputs
+  msalign:         {extensions: [.msalign], label: Deconvolved spectra, preview: text}
+  feature:         {extensions: [.feature], label: LC-MS feature table, preview: table}
+  ms1ft:           {extensions: [.ms1ft], label: ProMex MS1 feature table, preview: table}
+
+  # Identification, quantification, and spectral libraries
+  prsm_tsv:        {extensions: [.tsv], label: PrSM identifications, preview: table}
+  proteoform_tsv:  {extensions: [.tsv], label: Proteoform identifications, preview: table}
+  ic_tsv:          {extensions: [.tsv], label: InformedProteomics identifications, preview: table}
+  mzid:            {extensions: [.mzid], label: mzIdentML identifications, preview: text}
+  pepxml:          {extensions: [.pepxml], label: pepXML identifications, preview: text}
+  pin:             {extensions: [.pin], label: Percolator input table, preview: table}
+  proteoform_xml:  {extensions: [.xml], label: TopPIC proteoform XML, preview: text}
+  speclib:         {extensions: [.speclib, .parquet], label: Binary spectral library, preview: none}
+
+  # Workflows, manifests, and generic outputs
+  workflow:        {extensions: [.workflow], label: FragPipe workflow config, preview: text}
+  fp_manifest:     {extensions: [.fp-manifest], label: FragPipe sample manifest, preview: text}
+  tsv:             {extensions: [.tsv], label: Tab-separated table, preview: table}
+  csv:             {extensions: [.csv], label: Comma-separated table, preview: table}
+  text:            {extensions: [.txt, .ms1, .ms2, .log], label: Plain text output, preview: text}
+  xml:             {extensions: [.xml], label: XML output, preview: text}
+  json:            {extensions: [.json], label: JSON document, preview: text}
+  markdown:        {extensions: [.md], label: Markdown document, preview: text}
+  # NOTE: schema.py currently restricts preview to table|text|none; upgrade to image/html when schema.py expands.
+  image:           {extensions: [.png, .jpg, .svg], label: Plot or image file, preview: none}
+  html:            {extensions: [.html, .htm], label: HTML document, preview: none}
+  html_report:     {extensions: [], label: HTML report folder, preview: none}

@@ -1,0 +1,37 @@
+protocol: 1
+id: topfd
+program: topfd
+category: deconv
+inputs:
+  # TopFD writes outputs beside its input, so the input is linked into the run directory.
+  - {name: spectra, types: [mzml, mzxml], required: true, stage: link}
+params:
+  activation: {type: enum, values: [FILE, CID, ETD, HCD, MPD, UVPD], default: FILE, cli: {flag: -a}, description: MS/MS activation method; FILE reads it from the spectrum file}
+  max_charge: {type: int, min: 1, default: 30, cli: {flag: -c}, description: Maximum precursor charge}
+  max_mass: {type: float, min: 0, exclusive_min: true, default: 50000, cli: {flag: -m}, description: Maximum precursor mass (Da)}
+  mz_error: {type: float, min: 0, exclusive_min: true, default: 0.02, cli: {flag: -e}, description: m/z error tolerance (m/z)}
+  ms_one_sn_ratio: {type: float, min: 0, exclusive_min: true, default: 3.0, cli: {flag: -r}, description: MS1 signal-to-noise ratio}
+  ms_two_sn_ratio: {type: float, min: 0, exclusive_min: true, default: 1.0, cli: {flag: -s}, description: MS2 signal-to-noise ratio}
+  missing_level_one: {type: bool, default: false, cli: {flag: -o, style: switch}, description: MS1 spectra are missing}
+  precursor_window: {type: float, min: 0, exclusive_min: true, default: 3.0, cli: {flag: -w}, description: Default precursor window (m/z)}
+  msdeconv: {type: bool, default: false, cli: {flag: -n, style: switch}, description: Use the MS-Deconv score instead of EnvCNN}
+  env_cnn_cutoff: {type: float, min: 0, max: 1, default: 0.0, cli: {flag: -v}, description: EnvCNN score cutoff for MS2 envelopes}
+  disable_frag_num_filtering: {type: bool, default: false, cli: {flag: -d, style: switch}, description: Skip fragment ion number filtering}
+  ecscore_cutoff: {type: float, min: 0, max: 1, default: 0.1, cli: {flag: -t}, description: ECScore cutoff for proteoform features}
+  min_scan_number: {type: enum, values: [1, 2, 3], default: 1, cli: {flag: -b}, description: Minimum MS1 scans for a feature}
+  single_scan_noise: {type: bool, default: false, cli: {flag: -i, style: switch}, description: Use single-scan noise levels}
+  disable_additional_feature_search: {type: bool, default: false, cli: {flag: -f, style: switch}, description: Disable additional feature search}
+  split_intensity_ratio: {type: float, min: 0, exclusive_min: true, default: 2.5, cli: {flag: -l}, description: Intensity ratio for splitting features}
+  thread_number: {type: int, min: 1, cli: {flag: -u}, resource: threads, description: Number of threads}
+  skip_html_folder: {type: bool, default: false, cli: {flag: -g, style: switch}, description: Skip HTML report generation}
+command:
+  args: ["{params}", "{input:spectra}"]
+outputs:
+  - {pattern: "{input.spectra.stem}_ms2.msalign", type: msalign, required: true}
+  - {pattern: "{input.spectra.stem}_ms2.feature", type: feature, required: true}
+  - {pattern: "{input.spectra.stem}_ms1.msalign", type: msalign}
+  - {pattern: "{input.spectra.stem}_ms1.feature", type: feature}
+  - {pattern: "{input.spectra.stem}_feature.xml", type: xml}
+  - {pattern: "{input.spectra.stem}_html", type: html_report}
+success: {exit_codes: [0]}
+resources: {timeout_s: 3600, memory_gb: 4}

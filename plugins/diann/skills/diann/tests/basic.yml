@@ -1,0 +1,42 @@
+inputs:
+  spectra:
+    - /data/sample1.mzML
+    - /data/sample2.mzML
+  fasta: /data/db.fasta
+params:
+  threads: 4
+  qvalue: 0.01
+  fasta_search: true
+  predictor: true
+  gen_spec_lib: true
+  matrices: true
+  cut: "K*,R*"
+  missed_cleavages: 1
+  mod:
+    - "UniMod:35,15.994915,M"
+argv:
+  - PROGRAM
+  - --f
+  - sample1.mzML
+  - --f
+  - sample2.mzML
+  - --fasta
+  - db.fasta
+  - --out
+  - out/report.tsv
+  - --temp
+  - diann_temp
+  - --threads
+  - "4"
+  - --qvalue
+  - "0.01"
+  - --fasta-search
+  - --predictor
+  - --gen-spec-lib
+  - --matrices
+  - --missed-cleavages
+  - "1"
+  - --cut
+  - "K*,R*"
+  - --var-mod
+  - "UniMod:35,15.994915,M"

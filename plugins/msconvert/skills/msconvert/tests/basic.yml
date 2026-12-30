@@ -1,0 +1,13 @@
+inputs: {spectra: /data/sample.raw}
+params: {output_format: mzML, precision: 64, zlib: true}
+argv:
+  - PROGRAM
+  - sample.raw
+  - --mzML
+  - -o
+  - out
+  - --64
+  - -z
+  - --filter
+  - "peakPicking true 1-"
+  - -v

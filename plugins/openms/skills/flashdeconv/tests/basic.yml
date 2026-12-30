@@ -1,0 +1,21 @@
+inputs: {spectra: /data/sample.mzML}
+params: {threads: 4, sd_tol: "10.0,10.0"}
+argv:
+  - PROGRAM
+  - -in
+  - sample.mzML
+  - -out
+  - sample.tsv
+  - -out_msalign1
+  - sample_ms1.msalign
+  - -out_msalign2
+  - sample_ms2.msalign
+  - -out_feature1
+  - sample_ms1.feature
+  - -out_feature2
+  - sample_ms2.feature
+  - -threads
+  - "4"
+  - -SD:tol
+  - "10.0"
+  - "10.0"

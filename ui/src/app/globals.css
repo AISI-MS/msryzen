@@ -1,0 +1,377 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  /* Remove default focus box-shadows from @tailwindcss/forms */
+  input:focus,
+  textarea:focus,
+  select:focus {
+    box-shadow: none !important;
+  }
+
+  /* Match focus outline color to the active theme ring */
+  * {
+    outline-color: hsl(var(--ring));
+  }
+
+  :root {
+    color-scheme: light;
+
+    /* Windows-first offline system font stacks */
+    --font-sans: "Segoe UI Variable Text", "Segoe UI", "Microsoft YaHei UI",
+      "PingFang SC", -apple-system, BlinkMacSystemFont, "Helvetica Neue",
+      sans-serif;
+    --font-mono: "Cascadia Mono", Consolas, "JetBrains Mono", "SF Mono", Menlo,
+      Monaco, "Liberation Mono", monospace;
+    --font-family-base: var(--font-sans);
+    --font-family-mono: var(--font-mono);
+
+    /* Pure neutral monochrome surface palette (light) */
+    --background: 0 0% 100%; /* #ffffff */
+    --foreground: 0 0% 5.1%; /* #0d0d0d */
+    --card: 0 0% 100%; /* #ffffff */
+    --card-foreground: 0 0% 5.1%; /* #0d0d0d */
+    --popover: 0 0% 100%; /* #ffffff */
+    --popover-foreground: 0 0% 5.1%; /* #0d0d0d */
+
+    /* Neutral monochrome primary / brand accent */
+    --primary: 0 0% 5.1%; /* #0d0d0d */
+    --primary-hover: 0 0% 16.9%; /* #2b2b2b */
+    --primary-foreground: 0 0% 100%; /* #ffffff */
+    --ring: 0 0% 5.1%; /* #0d0d0d */
+
+    --brand: #0d0d0d;
+    --brand-hsl: 0 0% 5.1%;
+    --brand-hover: #2b2b2b;
+    --brand-hover-hsl: 0 0% 16.9%;
+    --brand-foreground: #ffffff;
+    --brand-foreground-hsl: 0 0% 100%;
+    --accent-soft: #f4f4f4;
+    --accent-soft-hsl: 0 0% 95.7%;
+
+    /* Sidebar tokens */
+    --sidebar: 0 0% 97.6%; /* #f9f9f9 */
+    --sidebar-foreground: 0 0% 5.1%; /* #0d0d0d */
+    --sidebar-primary: 0 0% 5.1%; /* #0d0d0d */
+    --sidebar-primary-foreground: 0 0% 100%; /* #ffffff */
+    --sidebar-accent: 0 0% 92.5%; /* #ececec */
+    --sidebar-accent-foreground: 0 0% 5.1%; /* #0d0d0d */
+    --sidebar-border: 0 0% 89.8%; /* #e5e5e5 */
+    --sidebar-ring: 0 0% 5.1%; /* #0d0d0d */
+
+    /* Surfaces, hover, selected, and 4-tier gray ink */
+    --surface: 0 0% 97.6%; /* #f9f9f9 */
+    --surface-2: #f9f9f9;
+    --surface-2-hsl: 0 0% 97.6%;
+    --secondary: 0 0% 95.7%; /* #f4f4f4 */
+    --secondary-foreground: 0 0% 22.7%; /* #3a3a3a */
+    --muted: 0 0% 95.7%; /* #f4f4f4 */
+    --muted-foreground: 0 0% 36.5%; /* #5d5d5d */
+    --tertiary: 0 0% 42%; /* #6b6b6b */
+    --fg-muted: #5d5d5d;
+    --fg-muted-hsl: 0 0% 36.5%;
+    --fg-subtle: #6b6b6b;
+    --fg-subtle-hsl: 0 0% 42%;
+
+    --accent: 0 0% 92.5%; /* #ececec */
+    --accent-foreground: 0 0% 5.1%; /* #0d0d0d */
+    --hover: #ececec;
+    --hover-hsl: 0 0% 92.5%;
+    --selected: #e8e8e8;
+    --selected-hsl: 0 0% 91%;
+
+    /* Borders & inputs */
+    --border: 0 0% 89.8%; /* #e5e5e5 */
+    --border-light: 0 0% 94.1%; /* #f0f0f0 */
+    --line: #e5e5e5;
+    --line-hsl: 0 0% 89.8%;
+    --line-strong: #d4d4d4;
+    --line-strong-hsl: 0 0% 83.1%;
+    --input: 0 0% 83.1%; /* #d4d4d4 */
+
+    /* Semantic status tokens only (WCAG AA >= 4.5:1 on light surfaces) */
+    --success: #1a7f4b;
+    --success-hsl: 149 66% 30%;
+    --success-soft: color-mix(in srgb, var(--success) 12%, transparent);
+    --warning: #9a5b00;
+    --warning-hsl: 35 100% 30%;
+    --warning-soft: color-mix(in srgb, var(--warning) 12%, transparent);
+    --danger: #c42b1c;
+    --danger-hsl: 5 75% 44%;
+    --danger-soft: color-mix(in srgb, var(--danger) 12%, transparent);
+    --destructive: 5 75% 44%; /* #c42b1c */
+    --destructive-foreground: 0 0% 100%; /* #ffffff */
+
+    /* Direct color aliases consumed by existing components */
+    --color-primary: #0d0d0d;
+    --color-primary-hover: #2b2b2b;
+    --color-secondary: #3a3a3a;
+    --color-success: var(--success);
+    --color-warning: var(--warning);
+    --color-error: var(--danger);
+    --color-background: #ffffff;
+    --color-surface: #f4f4f4;
+    --color-border: #e5e5e5;
+    --color-border-light: #f0f0f0;
+    --color-text-primary: #0d0d0d;
+    --color-text-secondary: #5d5d5d;
+    --color-text-tertiary: #6b6b6b;
+    --color-user-message-bg: #f4f4f4;
+    --color-file-button: #ffffff;
+    --color-file-button-hover: #ececec;
+
+    /* Elevation (floating overlays only) & scrollbar tokens */
+    --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    --shadow-float: 0 8px 30px rgba(0, 0, 0, 0.14);
+    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1),
+      0 4px 6px -2px rgba(0, 0, 0, 0.05);
+    --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1),
+      0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    --scrollbar-thumb: rgba(0, 0, 0, 0.18);
+    --scrollbar-thumb-hover: rgba(0, 0, 0, 0.32);
+
+    /* Radii & layout tokens */
+    --radius: 0.75rem;
+    --radius-sm: 0.25rem;
+    --radius-md: 0.5rem;
+    --radius-lg: 0.75rem;
+    --radius-full: 9999px;
+
+    /* Neutral monochrome chart palette */
+    --chart-1: 0 0% 5.1%; /* #0d0d0d */
+    --chart-2: 0 0% 42%; /* #6b6b6b */
+    --chart-3: 0 0% 36.5%; /* #5d5d5d */
+    --chart-4: 0 0% 60.4%; /* #9a9a9a */
+    --chart-5: 0 0% 22.7%; /* #3a3a3a */
+  }
+
+  /* Dark theme is driven exclusively by html.dark / html[data-theme="dark"]
+     via THEME_BOOT_SCRIPT and theme.ts to avoid prefers-color-scheme conflicts. */
+  html.dark,
+  html[data-theme="dark"] {
+    color-scheme: dark;
+
+    /* Pure neutral monochrome surface palette (dark) */
+    --background: 0 0% 12.9%; /* #212121 */
+    --foreground: 0 0% 92.5%; /* #ececec */
+    --card: 0 0% 12.9%; /* #212121 */
+    --card-foreground: 0 0% 92.5%; /* #ececec */
+    --popover: 0 0% 16.5%; /* #2a2a2a */
+    --popover-foreground: 0 0% 92.5%; /* #ececec */
+
+    /* Inverted neutral monochrome primary / brand accent */
+    --primary: 0 0% 92.5%; /* #ececec */
+    --primary-hover: 0 0% 83.1%; /* #d4d4d4 */
+    --primary-foreground: 0 0% 5.1%; /* #0d0d0d */
+    --ring: 0 0% 92.5%; /* #ececec */
+
+    --brand: #ececec;
+    --brand-hsl: 0 0% 92.5%;
+    --brand-hover: #d4d4d4;
+    --brand-hover-hsl: 0 0% 83.1%;
+    --brand-foreground: #0d0d0d;
+    --brand-foreground-hsl: 0 0% 5.1%;
+    --accent-soft: #2f2f2f;
+    --accent-soft-hsl: 0 0% 18.4%;
+
+    /* Sidebar tokens */
+    --sidebar: 0 0% 9%; /* #171717 */
+    --sidebar-foreground: 0 0% 92.5%; /* #ececec */
+    --sidebar-primary: 0 0% 92.5%; /* #ececec */
+    --sidebar-primary-foreground: 0 0% 5.1%; /* #0d0d0d */
+    --sidebar-accent: 0 0% 18.4%; /* #2f2f2f */
+    --sidebar-accent-foreground: 0 0% 92.5%; /* #ececec */
+    --sidebar-border: 0 0% 16.5%; /* #2a2a2a */
+    --sidebar-ring: 0 0% 92.5%; /* #ececec */
+
+    /* Surfaces, hover, selected, and neutral ink */
+    --surface: 0 0% 14.9%; /* #262626 */
+    --surface-2: #262626;
+    --surface-2-hsl: 0 0% 14.9%;
+    --secondary: 0 0% 18.4%; /* #2f2f2f */
+    --secondary-foreground: 0 0% 83.1%; /* #d4d4d4 */
+    --muted: 0 0% 18.4%; /* #2f2f2f */
+    --muted-foreground: 0 0% 70.6%; /* #b4b4b4 */
+    --tertiary: 0 0% 60.4%; /* #9a9a9a */
+    --fg-muted: #b4b4b4;
+    --fg-muted-hsl: 0 0% 70.6%;
+    --fg-subtle: #9a9a9a;
+    --fg-subtle-hsl: 0 0% 60.4%;
+
+    --accent: 0 0% 18.4%; /* #2f2f2f */
+    --accent-foreground: 0 0% 92.5%; /* #ececec */
+    --hover: #2f2f2f;
+    --hover-hsl: 0 0% 18.4%;
+    --selected: #343434;
+    --selected-hsl: 0 0% 20.4%;
+
+    /* Borders & inputs */
+    --border: 0 0% 21.2%; /* #363636 */
+    --border-light: 0 0% 18.4%; /* #2f2f2f */
+    --line: #363636;
+    --line-hsl: 0 0% 21.2%;
+    --line-strong: #474747;
+    --line-strong-hsl: 0 0% 27.8%;
+    --input: 0 0% 27.8%; /* #474747 */
+
+    /* Semantic status tokens only (dark) */
+    --success: #4cc38a;
+    --success-hsl: 151 50% 53%;
+    --success-soft: color-mix(in srgb, var(--success) 12%, transparent);
+    --warning: #e0a458;
+    --warning-hsl: 34 69% 61%;
+    --warning-soft: color-mix(in srgb, var(--warning) 12%, transparent);
+    --danger: #f26b5e;
+    --danger-hsl: 5 85% 66%;
+    --danger-soft: color-mix(in srgb, var(--danger) 12%, transparent);
+    --destructive: 5 85% 66%; /* #f26b5e */
+    --destructive-foreground: 222 47% 11%; /* #0f172a */
+
+    /* Direct color aliases consumed by existing components */
+    --color-primary: #ececec;
+    --color-primary-hover: #d4d4d4;
+    --color-secondary: #d4d4d4;
+    --color-success: var(--success);
+    --color-warning: var(--warning);
+    --color-error: var(--danger);
+    --color-background: #212121;
+    --color-surface: #262626;
+    --color-border: #363636;
+    --color-border-light: #2f2f2f;
+    --color-text-primary: #ececec;
+    --color-text-secondary: #b4b4b4;
+    --color-text-tertiary: #9a9a9a;
+    --color-user-message-bg: #2f2f2f;
+    --color-file-button: #262626;
+    --color-file-button-hover: #2f2f2f;
+
+    /* Elevation & scrollbar tokens */
+    --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.28);
+    --shadow-float: 0 8px 30px rgba(0, 0, 0, 0.5);
+    --scrollbar-thumb: rgba(255, 255, 255, 0.18);
+    --scrollbar-thumb-hover: rgba(255, 255, 255, 0.32);
+
+    /* Neutral monochrome chart palette */
+    --chart-1: 0 0% 92.5%; /* #ececec */
+    --chart-2: 0 0% 60.4%; /* #9a9a9a */
+    --chart-3: 0 0% 70.6%; /* #b4b4b4 */
+    --chart-4: 0 0% 42%; /* #6b6b6b */
+    --chart-5: 0 0% 83.1%; /* #d4d4d4 */
+  }
+}
+
+@layer base {
+  /* Avoid universal margin/padding reset; Tailwind v3 emits @layer base unlayered,
+     which would override @xyflow/react v13 native @layer xyflow panel margins. */
+  * {
+    box-sizing: border-box;
+  }
+
+  button,
+  [role="button"],
+  [role="tab"],
+  [role="menuitem"],
+  a,
+  summary {
+    touch-action: manipulation;
+  }
+
+  html,
+  body {
+    height: 100%;
+    font-family: var(--font-sans);
+    color: hsl(var(--foreground));
+    background-color: hsl(var(--background));
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: scale(0.9) translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+/* Custom scrollbar styles */
+.scrollbar-pretty {
+  overflow-y: scroll;
+}
+
+.scrollbar-pretty::-webkit-scrollbar {
+  width: 6px;
+}
+
+.scrollbar-pretty::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.scrollbar-pretty::-webkit-scrollbar-thumb {
+  background-color: var(--scrollbar-thumb);
+  border-radius: 9999px;
+}
+
+.scrollbar-pretty::-webkit-scrollbar-thumb:hover {
+  background-color: var(--scrollbar-thumb-hover);
+}
+
+/* Subtle shimmer for active thinking indicators; degrades statically under reduced motion. */
+@keyframes thinking-shimmer {
+  from {
+    background-position: 150% 0;
+  }
+  to {
+    background-position: -50% 0;
+  }
+}
+
+.thinking-shimmer {
+  background-image: linear-gradient(
+    90deg,
+    var(--fg-subtle) 0%,
+    var(--fg-subtle) 40%,
+    hsl(var(--foreground)) 50%,
+    var(--fg-subtle) 60%,
+    var(--fg-subtle) 100%
+  );
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: thinking-shimmer 2s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .thinking-shimmer {
+    animation: none;
+    color: var(--fg-subtle);
+    background: none;
+  }
+}

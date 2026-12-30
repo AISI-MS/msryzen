@@ -1,0 +1,4 @@
+protocol: 1
+types:
+  txt: {extensions: [.txt], label: Text, preview: text}
+  dat: {extensions: [.dat], label: Data, preview: none}

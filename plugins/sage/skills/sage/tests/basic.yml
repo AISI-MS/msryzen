@@ -1,0 +1,17 @@
+inputs:
+  spectra:
+    - /data/sample1.mzML
+    - /data/sample2.mzML
+  database: /data/db.fasta
+params:
+  precursor_tol_lo: -15.0
+  precursor_tol_hi: 15.0
+  fragment_tol_lo: -10.0
+  fragment_tol_hi: 10.0
+  missed_cleavages: 2
+  write_pin: true
+  threads: 4
+argv:
+  - PROGRAM
+  - --write-pin
+  - sage_config.json

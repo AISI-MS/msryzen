@@ -1,0 +1,10 @@
+inputs: {spectra: /data/sample.raw}
+params: {start_scan: 10, end_scan: 500}
+argv:
+  - PROGRAM
+  - -i=sample.raw
+  - -o=.
+  - -start
+  - "10"
+  - -end
+  - "500"

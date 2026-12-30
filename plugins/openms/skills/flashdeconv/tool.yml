@@ -1,0 +1,35 @@
+protocol: 1
+id: flashdeconv
+program: FLASHDeconv
+category: deconv
+inputs:
+  # FLASHDeconv reads .mzML and writes outputs inside run_dir.
+  - {name: spectra, types: [mzml], required: true, stage: link}
+params:
+  write_msalign1: {type: bool, default: true, description: Emit MS1 msalign (TopFD/TopPIC compatible)}
+  write_msalign2: {type: bool, default: true, description: Emit MS2 msalign (TopFD/TopPIC compatible)}
+  write_feature1: {type: bool, default: true, description: Emit MS1 feature file (TopFD compatible)}
+  write_feature2: {type: bool, default: true, description: Emit MS2 feature file (TopFD compatible)}
+  threads: {type: int, min: 1, resource: threads, description: Number of threads}
+  sd_min_mass: {type: float, min: 0, description: Minimum deconvolved mass (Da)}
+  sd_max_mass: {type: float, min: 0, exclusive_min: true, description: Maximum deconvolved mass (Da)}
+  sd_min_charge: {type: int, description: Minimum MS1 charge state}
+  sd_max_charge: {type: int, min: -1000, max: 1000, description: Maximum charge state across all MS levels}
+  sd_tol: {type: str, description: "PPM tolerance per MS level, comma-separated (e.g. 10.0,10.0)"}
+  sd_min_snr: {type: str, description: "Charge SNR threshold per MS level, comma-separated (e.g. 1.0,1.0; each >= 0.25)"}
+  min_rt: {type: float, description: Minimum retention time (min)}
+  max_rt: {type: float, description: Maximum retention time (min)}
+  min_mz: {type: float, description: Minimum peak m/z}
+  max_mz: {type: float, description: Maximum peak m/z}
+  max_ms_level: {type: int, min: 1, description: Maximum MS level (inclusive)}
+  fd_report_fdr: {type: bool, default: false, description: Report q-values via decoy FDR (Beta)}
+command:
+  script: scripts/build_cmd.py
+outputs:
+  - {pattern: "{input.spectra.stem}.tsv", type: tsv, required: true}
+  - {pattern: "*_ms1.msalign", type: msalign}
+  - {pattern: "*_ms2.msalign", type: msalign}
+  - {pattern: "*_ms1.feature", type: feature}
+  - {pattern: "*_ms2.feature", type: feature}
+success: {exit_codes: [0]}
+resources: {timeout_s: 3600, memory_gb: 4}
