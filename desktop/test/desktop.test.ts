@@ -393,6 +393,9 @@ test("backend: Windows stop preserves detached worker.py when requested and kill
   assert.ok(addr && typeof addr === "object");
 
   try {
+    fs.mkdirSync(path.join(tempDir, "agent"), { recursive: true });
+    fs.writeFileSync(path.join(tempDir, "agent", "agent.py"), "make_agent = None\n");
+    fs.writeFileSync(path.join(tempDir, "agent", "webapp.py"), "app = None\n");
     const paths = resolveAppPaths({
       isPackaged: false,
       repoRoot: tempDir,
@@ -411,29 +414,29 @@ test("backend: Windows stop preserves detached worker.py when requested and kill
         { ProcessId: fakePid + 1, ParentProcessId: fakePid, CommandLine: "python.exe core-server" },
         { ProcessId: fakePid + 2, ParentProcessId: fakePid + 1, CommandLine: "python.exe worker.py" },
       ];
-      const sup = new BackendSupervisor({
-        paths,
-        port: addr.port,
-        gitBashPath: null,
-        platform: "win32",
-        readyTimeoutMs: 2_000,
-        pollIntervalMs: 10,
-        spawnImpl: (() => fakeChild) as unknown as typeof spawn,
-        execFileImpl: async (file, args) => {
-          recordedCalls.push({ file, args });
-          if (args.includes("msryzen.runtime.launch")) {
-            return { stdout: path.join(paths.dataDir, "langgraph.json"), stderr: "" };
-          }
-          if (/powershell\.exe$/i.test(file)) {
-            return { stdout: JSON.stringify(winRows), stderr: "" };
-          }
-          return { stdout: "", stderr: "" };
-        },
-      });
-      await sup.start();
-      await sup.stop({ preserveDetachedWorkers });
-      fakeChild.kill("SIGKILL");
-      return fakePid;
+      try {
+        const sup = new BackendSupervisor({
+          paths,
+          port: addr.port,
+          gitBashPath: null,
+          platform: "win32",
+          readyTimeoutMs: 2_000,
+          pollIntervalMs: 10,
+          spawnImpl: (() => fakeChild) as unknown as typeof spawn,
+          execFileImpl: async (file, args) => {
+            recordedCalls.push({ file, args });
+            if (/powershell\.exe$/i.test(file)) {
+              return { stdout: JSON.stringify(winRows), stderr: "" };
+            }
+            return { stdout: "", stderr: "" };
+          },
+        });
+        await sup.start();
+        await sup.stop({ preserveDetachedWorkers });
+        return fakePid;
+      } finally {
+        fakeChild.kill("SIGKILL");
+      }
     };
 
     const pidPreserve = await runMockStop(true);
@@ -515,50 +518,72 @@ test("security: isRuntimePage excludes /files/html and validateRevealTarget bloc
   }
 });
 
-test("backend: buildBackendEnv sets LOG_COLOR=false & PYTHONDONTWRITEBYTECODE=1 and inspectActiveBackgroundRuns catches pending & failures", async () => {
-  const paths = resolveAppPaths({
-    isPackaged: false,
-    repoRoot: "/repo",
-    platform: "linux",
-    env: { MSRYZEN_DATA_DIR: "/tmp/msryzen-test" },
-  });
-  const okSup = new BackendSupervisor({
-    paths,
-    port: 18999,
-    gitBashPath: null,
-    platform: "linux",
-    fetchImpl: (async (url: string | URL | Request) => {
-      const s = String(url);
-      if (s.endsWith("/workspaces")) {
-        return new Response(JSON.stringify([{ id: "w1", name: "w1", path: "/ws" }]), { status: 200 });
-      }
-      return new Response(
-        JSON.stringify({ nodes: [{ run_id: "r-pend", tool: "topfd", status: "pending" }] }),
-        { status: 200 },
-      );
-    }) as typeof fetch,
-  });
-  const env = okSup.buildBackendEnv();
-  assert.equal(env.LOG_COLOR, "false");
-  assert.equal(env.PYTHONDONTWRITEBYTECODE, "1");
+test("backend: buildBackendEnv redirects pycache, generateThinConfig writes POSIX langgraph.json without spawning python", async () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "msryzen-cfg-"));
+  try {
+    fs.mkdirSync(path.join(root, "agent"), { recursive: true });
+    fs.writeFileSync(path.join(root, "agent", "agent.py"), "make_agent = None\n");
+    fs.writeFileSync(path.join(root, "agent", "webapp.py"), "app = None\n");
+    const dataDir = path.join(root, "data");
+    const paths = resolveAppPaths({
+      isPackaged: false,
+      repoRoot: root,
+      platform: process.platform,
+      env: { MSRYZEN_DATA_DIR: dataDir },
+    });
+    const okSup = new BackendSupervisor({
+      paths,
+      port: 18999,
+      gitBashPath: null,
+      platform: process.platform,
+      execFileImpl: async () => {
+        throw new Error("generateThinConfig must not spawn python");
+      },
+      fetchImpl: (async (url: string | URL | Request) => {
+        const s = String(url);
+        if (s.endsWith("/workspaces")) {
+          return new Response(JSON.stringify([{ id: "w1", name: "w1", path: "/ws" }]), { status: 200 });
+        }
+        return new Response(
+          JSON.stringify({ nodes: [{ run_id: "r-pend", tool: "topfd", status: "pending" }] }),
+          { status: 200 },
+        );
+      }) as typeof fetch,
+    });
+    const env = okSup.buildBackendEnv();
+    assert.equal(env.LOG_COLOR, "false");
+    assert.equal(env.PYTHONDONTWRITEBYTECODE, undefined);
+    assert.equal(env.PYTHONPYCACHEPREFIX, path.join(dataDir, "pycache"));
 
-  const inspected = await okSup.inspectActiveBackgroundRuns();
-  assert.equal(inspected.inspectionFailed, false);
-  assert.equal(inspected.runs.length, 1);
-  assert.equal(inspected.runs[0]?.runId, "r-pend");
+    const cfgPath = await okSup.generateThinConfig();
+    const parsed = JSON.parse(fs.readFileSync(cfgPath, "utf8")) as {
+      graphs: { deepagent: string };
+      http: { app: string; cors: { allow_origins: string[] } };
+    };
+    assert.ok(parsed.graphs.deepagent.endsWith("/agent/agent.py:make_agent"));
+    assert.ok(parsed.http.app.endsWith("/agent/webapp.py:app"));
+    assert.deepEqual(parsed.http.cors.allow_origins, ["http://127.0.0.1:18999", "http://localhost:18999"]);
 
-  const failSup = new BackendSupervisor({
-    paths,
-    port: 18999,
-    gitBashPath: null,
-    platform: "linux",
-    fetchImpl: (async () => {
-      throw new Error("connection refused");
-    }) as unknown as typeof fetch,
-  });
-  const failed = await failSup.inspectActiveBackgroundRuns();
-  assert.equal(failed.inspectionFailed, true);
-  assert.deepEqual(failed.runs, []);
+    const inspected = await okSup.inspectActiveBackgroundRuns();
+    assert.equal(inspected.inspectionFailed, false);
+    assert.equal(inspected.runs.length, 1);
+    assert.equal(inspected.runs[0]?.runId, "r-pend");
+
+    const failSup = new BackendSupervisor({
+      paths,
+      port: 18999,
+      gitBashPath: null,
+      platform: "linux",
+      fetchImpl: (async () => {
+        throw new Error("connection refused");
+      }) as unknown as typeof fetch,
+    });
+    const failed = await failSup.inspectActiveBackgroundRuns();
+    assert.equal(failed.inspectionFailed, true);
+    assert.deepEqual(failed.runs, []);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
 });
 
 test("payload-bootstrap: extracts in-place, validates sha256 fail-closed, skips when ready, and supports applyPayloadRoot", async () => {

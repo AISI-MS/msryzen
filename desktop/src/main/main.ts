@@ -23,11 +23,9 @@ import { applyPayloadRoot, ensureDataDirs, resolveAppPaths, type DesktopPaths } 
 import { ensurePayloadExtracted } from "./payload-bootstrap";
 import { findFreeLoopbackPort } from "./ports";
 import {
-  checkUpgradeWorkerLocks,
   detectGitBash,
   GIT_FOR_WINDOWS_URL,
   type GitBashResult,
-  type UpgradeLockResult,
 } from "./preflight";
 import {
   checkSender,
@@ -96,7 +94,7 @@ let windowStateTimer: NodeJS.Timeout | undefined;
 
 let splashStatus: SplashStatus = {
   phase: "starting",
-  message: "正在初始化运行环境… / Initializing runtime...",
+  message: "正在启动 MSRyzen… / Starting MSRyzen...",
   port: null,
   dataDir: paths.dataDir,
   logFile: paths.backendLogFile,
@@ -294,7 +292,6 @@ const setupTray = (): void => {
 
 const showPreflightDialogs = async (checks: {
   gitBash: GitBashResult;
-  upgradeLocks: UpgradeLockResult;
 }): Promise<void> => {
   if (process.platform !== "win32" || !mainWindow || mainWindow.isDestroyed()) {
     return;
@@ -324,7 +321,7 @@ const runStartup = async (): Promise<void> => {
   try {
     publishStatus({
       phase: "starting",
-      message: "正在执行启动预检… / Running preflight checks...",
+      message: "正在启动 MSRyzen… / Starting MSRyzen...",
       error: null,
       notices: [],
     });
@@ -343,7 +340,6 @@ const runStartup = async (): Promise<void> => {
     }
 
     const gitBash = detectGitBash(paths.bundledGitBash);
-    const upgradeLocks = await checkUpgradeWorkerLocks(paths.installDir);
 
     const notices: SplashNotice[] = [];
     if (process.platform === "win32" && !gitBash.found) {
@@ -359,7 +355,7 @@ const runStartup = async (): Promise<void> => {
     if (quitInProgress || allowImmediateQuit) {
       return;
     }
-    publishStatus({ port, message: `正在启动本地服务（端口 ${port}）…` });
+    publishStatus({ port, message: "正在启动 MSRyzen… / Starting MSRyzen..." });
 
     if (supervisor) {
       await supervisor.stop({ preserveDetachedWorkers: true });
@@ -385,7 +381,7 @@ const runStartup = async (): Promise<void> => {
     if (mainWindow && !mainWindow.isDestroyed()) {
       await mainWindow.loadURL(nextSupervisor.appUrl);
     }
-    void showPreflightDialogs({ gitBash, upgradeLocks }).catch((err: unknown) => {
+    void showPreflightDialogs({ gitBash }).catch((err: unknown) => {
       logShell(`Preflight dialog error: ${err instanceof Error ? err.message : String(err)}`);
     });
   } catch (err) {

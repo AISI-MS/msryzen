@@ -63,8 +63,16 @@ export interface BackendSupervisorOptions {
 }
 
 const DEFAULT_READY_TIMEOUT_MS = 90_000;
-const DEFAULT_POLL_INTERVAL_MS = 500;
+const DEFAULT_POLL_INTERVAL_MS = 150;
 const HTTP_TIMEOUT_MS = 3_000;
+const DEFAULT_EXPOSE_HEADERS = [
+  "x-pagination-total",
+  "x-pagination-next",
+  "content-location",
+  "location",
+  "deprecation",
+  "link",
+];
 const CANCEL_TIMEOUT_MS = 5_000;
 const STOP_WAIT_MS = 5_000;
 const PS_TIMEOUT_MS = 15_000;
@@ -249,7 +257,8 @@ export class BackendSupervisor {
       MSRYZEN_PORT: String(this.port),
       LANGGRAPH_NO_VERSION_CHECK: "1",
       LOG_COLOR: "false",
-      PYTHONDONTWRITEBYTECODE: "1",
+      // Redirect bytecode cache into user dataDir so installDir stays read-only while cold startups stay fast.
+      PYTHONPYCACHEPREFIX: p.join(this.paths.dataDir, "pycache"),
       PYTHONUTF8: "1",
       PYTHONIOENCODING: "utf-8",
       PYTHONPATH: pythonPath,
@@ -262,31 +271,44 @@ export class BackendSupervisor {
 
   async generateThinConfig(): Promise<string> {
     ensureDataDirs(this.paths);
-    const args = [
-      "-B",
-      "-X",
-      "utf8",
-      "-m",
-      "msryzen.runtime.launch",
-      "--root",
-      this.paths.appRoot,
-      "--data-dir",
-      this.paths.dataDir,
-      "--port",
-      String(this.port),
-    ];
-    const { stdout } = await this.execFileImpl(this.paths.pythonExe, args, {
-      cwd: this.paths.dataDir,
-      env: this.buildBackendEnv(),
-      timeout: 45_000,
-      windowsHide: true,
-    });
-    const printed = stdout.trim().split(/\r?\n/).pop()?.trim();
-    if (printed) {
-      return printed;
+    // Use host-native path operations for fs I/O, then normalize to POSIX '/' for langgraph_api.
+    const agentDir = path.resolve(this.paths.appRoot, "agent");
+    const agentEntry = path.join(agentDir, "agent.py");
+    const webappEntry = path.join(agentDir, "webapp.py");
+    if (!fs.existsSync(agentEntry)) {
+      throw new Error(`Agent entrypoint not found: ${agentEntry}`);
     }
-    const p = this.platform === "win32" ? path.win32 : path.posix;
-    return p.join(this.paths.dataDir, "langgraph.json");
+    if (!fs.existsSync(webappEntry)) {
+      throw new Error(`Webapp entrypoint not found: ${webappEntry}`);
+    }
+    const toPosix = (raw: string): string => raw.replace(/\\/g, "/");
+    const rawOrigins = this.baseEnv.MSRYZEN_CORS_ORIGINS?.trim();
+    const allowOrigins = rawOrigins
+      ? rawOrigins
+          .split(",")
+          .map((item) => item.trim())
+          .filter(Boolean)
+      : [`http://127.0.0.1:${this.port}`, `http://localhost:${this.port}`];
+    const payload = {
+      dependencies: [toPosix(agentDir)],
+      graphs: { deepagent: `${toPosix(agentEntry)}:make_agent` },
+      http: {
+        app: `${toPosix(webappEntry)}:app`,
+        cors: {
+          allow_origins: allowOrigins,
+          allow_methods: ["*"],
+          allow_headers: ["*"],
+          allow_credentials: true,
+          expose_headers: DEFAULT_EXPOSE_HEADERS,
+        },
+      },
+      python_version: "3.12",
+    };
+    const dest = path.join(this.paths.dataDir, "langgraph.json");
+    const tmp = `${dest}.${process.pid}.${Date.now()}.tmp`;
+    fs.writeFileSync(tmp, `${JSON.stringify(payload, null, 2)}\n`, "utf8");
+    fs.renameSync(tmp, dest);
+    return dest;
   }
 
   async start(): Promise<void> {
@@ -295,7 +317,6 @@ export class BackendSupervisor {
     this.exitInfo = null;
     this.spawnError = null;
 
-    this.onStatus?.("正在生成运行配置… / Generating runtime configuration...");
     const thinConfig = await this.generateThinConfig();
     if (this.stopped) {
       return;
@@ -306,7 +327,7 @@ export class BackendSupervisor {
       `\n=== MSRyzen backend start (${new Date().toISOString()}) port=${this.port} ===\n`,
     );
 
-    this.onStatus?.("正在启动分析服务… / Starting analysis server...");
+    this.onStatus?.("正在启动 MSRyzen… / Starting MSRyzen...");
     const args = [
       "-X",
       "utf8",
@@ -352,7 +373,6 @@ export class BackendSupervisor {
 
   async waitForReady(): Promise<void> {
     const deadline = Date.now() + this.readyTimeoutMs;
-    this.onStatus?.("正在等待服务健康检查… / Waiting for server health check...");
 
     while (Date.now() < deadline) {
       if (this.spawnError) {

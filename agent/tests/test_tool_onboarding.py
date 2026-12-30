@@ -485,8 +485,10 @@ def test_optimize_python_runtime_prunes_bloat_and_bundles_pure_packages(tmp_path
         names = set(zf.namelist())
         assert "purepkg/_ns/" in names
         assert "purepkg/_ns/leaf.py" in names
+        assert "purepkg/_ns/leaf.pyc" in names
         assert "nspkg/" in names
         assert "nspkg/sub/mod.py" in names
+        assert "nspkg/sub/mod.pyc" in names
 
     # Verify wrong configured folder reports the user's configured path rather than default managed path.
     root = _seed_plugin_root(

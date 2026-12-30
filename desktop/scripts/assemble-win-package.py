@@ -3,7 +3,10 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import importlib.util
+import marshal
 import shutil
+import struct
 import zipfile
 from pathlib import Path
 
@@ -129,17 +132,44 @@ def _is_pure_python_package(pkg_dir: Path, *, allow_namespace: bool = False) -> 
     return has_py
 
 
-def _write_zip_with_dir_entries(zf: zipfile.ZipFile, files: list[tuple[Path, str]]) -> None:
-    """Write files plus explicit directory entries so PEP 420 namespace subpackages work in zipimport."""
+def _compile_unchecked_hash_pyc(src_bytes: bytes, arcname: str) -> bytes | None:
+    """Compile Python source bytes in-memory into a PEP 552 unchecked-hash .pyc blob."""
+    try:
+        code = compile(src_bytes, arcname, "exec", dont_inherit=True)
+    except (SyntaxError, ValueError):
+        return None
+    # PEP 552 header: 4-byte magic + 4-byte bitfield (1 = hash-based unchecked) + 8-byte source hash.
+    return (
+        importlib.util.MAGIC_NUMBER
+        + struct.pack("<I", 1)
+        + importlib.util.source_hash(src_bytes)
+        + marshal.dumps(code)
+    )
+
+
+def _write_zip_with_dir_entries(
+    zf: zipfile.ZipFile,
+    files: list[tuple[Path, str]],
+    *,
+    precompile: bool = True,
+) -> None:
+    """Write .py plus in-memory PEP 552 .pyc and explicit directory entries for fast zipimport."""
     seen_dirs: set[str] = set()
     for src, arcname in files:
         parts = arcname.split("/")[:-1]
-        for idx in range(1, len(parts) + 1):
-            dir_arc = "/".join(parts[:idx]) + "/"
+        for depth in range(1, len(parts) + 1):
+            dir_arc = "/".join(parts[:depth]) + "/"
             if dir_arc not in seen_dirs:
                 seen_dirs.add(dir_arc)
                 zf.writestr(dir_arc, b"")
-        zf.write(src, arcname)
+        if precompile and arcname.endswith(".py"):
+            src_bytes = src.read_bytes()
+            zf.writestr(arcname, src_bytes)
+            pyc_bytes = _compile_unchecked_hash_pyc(src_bytes, arcname)
+            if pyc_bytes is not None:
+                zf.writestr(f"{arcname}c", pyc_bytes)
+        else:
+            zf.write(src, arcname)
 
 
 def _bundle_pure_python_site_packages(site_packages: Path) -> int:
@@ -161,7 +191,7 @@ def _bundle_pure_python_site_packages(site_packages: Path) -> int:
         bundle_zip,
         "w",
         compression=zipfile.ZIP_DEFLATED,
-        compresslevel=9,
+        compresslevel=6,
         strict_timestamps=False,
     ) as zf:
         _write_zip_with_dir_entries(zf, entries)
@@ -195,7 +225,7 @@ def _bundle_pure_python_stdlib(py_root: Path) -> int:
         stdlib_zip,
         "w",
         compression=zipfile.ZIP_DEFLATED,
-        compresslevel=9,
+        compresslevel=6,
         strict_timestamps=False,
     ) as zf:
         _write_zip_with_dir_entries(zf, entries)
