@@ -3,13 +3,16 @@
 **An Agentic Platform for Unified Proteomics Analysis and Evidence-Centric Visualization**
 
 [![Preprint](https://img.shields.io/badge/ChemRxiv-10.26434%2Fchemrxiv.15012582%2Fv1-0d9488)](https://doi.org/10.26434/chemrxiv.15012582/v1)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-msryzen.aisi--mz.xyz-16a34a)](https://msryzen.aisi-mz.xyz)
+[![Viewer Demo](https://img.shields.io/badge/Viewer%20Demo-msryzen--viewer.aisi--mz.xyz-7c3aed)](https://msryzen-viewer.aisi-mz.xyz)
 [![Release](https://img.shields.io/badge/Release-v1.0.0-2563eb)](https://github.com/AISI-MS/msryzen/releases)
-[![Proteo-Viewer](https://img.shields.io/badge/Visualization-Proteo--Viewer-7c3aed)](https://github.com/AISI-MS/proteo-viewer)
+[![Proteo-Viewer](https://img.shields.io/badge/Repo-Proteo--Viewer-64748b)](https://github.com/AISI-MS/proteo-viewer)
 [![Python](https://img.shields.io/badge/Python-3.12%2B-3776ab)](#linux-workstation--server)
-[![Platform](https://img.shields.io/badge/Platform-Windows%2011%20%7C%20Linux-64748b)](#quick-start)
 
 MSRyzen is a local-first proteomics agent workbench built on Deep Agents and LangGraph. Describe your experimental goal in natural language, and MSRyzen plans multi-tool mass spectrometry workflows (bottom-up DDA/DIA and top-down), iteratively optimizes search parameters against quantitative metrics and holdout controls, and links identification summaries directly to reproducible run provenance and interactive spectral visualization.
 
+> **Online Demo:** Try **[MSRyzen Workbench](https://msryzen.aisi-mz.xyz)** and **[Proteo-Viewer Visualization Hub](https://msryzen-viewer.aisi-mz.xyz)** directly in your browser (for private or large-scale MS datasets, use local deployment below).
+>
 > **Paper:** Yucheng Liao, Jubao Cheng, Zexu Xiao, Tao Yi, Jiaxiang Ding, Weijie Zhang. *MSRyzen: An Agentic Platform for Unified Proteomics Analysis and Evidence-Centric Visualization.* ChemRxiv (2026). [https://doi.org/10.26434/chemrxiv.15012582/v1](https://doi.org/10.26434/chemrxiv.15012582/v1)
 
 ---
