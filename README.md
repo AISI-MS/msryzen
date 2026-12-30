@@ -4,6 +4,7 @@
 
 [![Preprint](https://img.shields.io/badge/ChemRxiv-10.26434%2Fchemrxiv.15012582%2Fv1-0d9488)](https://doi.org/10.26434/chemrxiv.15012582/v1)
 [![Release](https://img.shields.io/badge/Release-v1.0.0-2563eb)](https://github.com/AISI-MS/msryzen/releases)
+[![Proteo-Viewer](https://img.shields.io/badge/Visualization-Proteo--Viewer-7c3aed)](https://github.com/AISI-MS/proteo-viewer)
 [![Python](https://img.shields.io/badge/Python-3.12%2B-3776ab)](#linux-workstation--server)
 [![Platform](https://img.shields.io/badge/Platform-Windows%2011%20%7C%20Linux-64748b)](#quick-start)
 
@@ -79,7 +80,37 @@ MSRyzen does not bundle proprietary or installer-only third-party binaries. Buil
 | Top-Down Proteomics | `TopPIC Suite` (`TopFD`/`TopPIC`), `Informed-Proteomics`, `OpenMS FLASHDeconv` | Local folder register |
 | Format Conversion | `ProteoWizard msconvert` | Local folder register (native Windows / Wine on Linux) |
 | Custom CLI Tools | Any external CLI tool (e.g., `seqkit`, custom scripts) | Ask the agent to integrate via `plugin-integrator` (approval-gated) |
-| Visualization | Any MCP-compatible visualization server (e.g., Proteo-Viewer) | Configure in `Settings → MCP Servers` |
+| Visualization | [Proteo-Viewer](https://github.com/AISI-MS/proteo-viewer) or any MCP visualization server | Configure in **Settings → MCP Servers** |
+
+---
+
+## MCP Visualization & External Services
+
+MSRyzen connects to external visualization and domain services over standard **MCP** (`HTTP` Streamable HTTP or `Stdio`). Our companion interactive spectral viewer, **[Proteo-Viewer](https://github.com/AISI-MS/proteo-viewer)**, runs both standalone (native browser upload & inspection) and as an MCP server (`/mcp/`).
+
+### Configure in the UI (Recommended)
+
+1. Start your MCP server (for Proteo-Viewer, see [AISI-MS/proteo-viewer](https://github.com/AISI-MS/proteo-viewer#quick-start); default MCP endpoint is `http://127.0.0.1:18982/mcp/`).
+2. In MSRyzen, open **Settings → MCP Servers → Add Server**, enter a name (e.g., `proteo-viewer`), choose **HTTP** (URL) or **Stdio** (command + args), and save.
+3. Discovered MCP tools become available in chat automatically. Returned visualization URLs render inline as compact preview chips and open directly in MSRyzen's right-hand preview pane.
+
+### Configure via `mcp_servers.json` (Optional / Headless Linux)
+
+Settings are stored in `%APPDATA%\MSRyzen\mcp_servers.json` (Windows) or `$MSRYZEN_DATA_DIR/mcp_servers.json` (Linux):
+
+```json
+{
+  "schema_version": 1,
+  "mcpServers": {
+    "proteo-viewer": {
+      "transport": "http",
+      "url": "http://127.0.0.1:18982/mcp/",
+      "enabled": true,
+      "timeout_s": 60
+    }
+  }
+}
+```
 
 ---
 
